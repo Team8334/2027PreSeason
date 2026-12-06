@@ -68,6 +68,10 @@ dependencies {
     annotationProcessor "org.littletonrobotics.akit:akit-autolog:27.0.0-alpha-7"
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
+    // WPILib 2027 ships Commands v3 and does not include command2 by default, but
+    // the PathPlanner and AdvantageKit integrations used here still reference
+    // command2 types internally. Keep command2 available for those integrations.
+    implementation "org.wpilib.commandsv2:commandsv2-java:2027.0.0-alpha-7"
     implementation "com.pathplanner.lib:PathplannerLib-java:0.0.0"
 
     systemcoreDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.systemcore)
@@ -93,6 +97,16 @@ test {
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
 }
 
+// Force the vendored PathPlanner 0.0.0 (Commands v3) version. Gradle's default
+// newest-version resolution was upgrading 0.0.0 -> 2027.0.0-alpha-4.1, which uses
+// command2 types (Subsystem, Command) and is incompatible with this project's
+// command3-based Drive and RobotContainer.
+configurations.all {
+    resolutionStrategy {
+        force "com.pathplanner.lib:PathplannerLib-java:0.0.0"
+    }
+}
+
 // Simulation configuration (e.g. environment variables).
 wpi.sim.addGui().defaultEnabled = true
 wpi.sim.addDriverstation()
@@ -112,4 +126,43 @@ jar {
 // Configure string concat to always inline compile
 tasks.withType(JavaCompile) {
     options.compilerArgs.add '-XDstringConcat=inline'
+}
+
+// ---------------------------------------------------------------------------
+// WPILib 2027 migration notes
+// ---------------------------------------------------------------------------
+// GradleRIO:      2027.0.0-alpha-7   (plugins block)
+// WPILib deps:    2027.0.0-alpha-7   (wpi.java.deps.wpilib() etc.)
+// AdvantageKit:   27.0.0-alpha-7
+// Java toolchain: 25 (org.gradle.java.home in gradle.properties points at the
+// JDK bundled with the WPILib 2027 install; alternatively set JAVA_HOME and run
+// wpilibvars2027_alpha7.bat/.ps1 before ./gradlew)
+// SysId: SysIdRoutine was removed from WPILib core in 2027, so SysId-related
+// code was removed from Drive.java and RobotContainer.java (characterization
+// commands that do not need SysIdRoutine were kept).
+//
+// The following files are EXCLUDED from compilation:
+//   src/main/java/frc/robot/Teleop.java
+//   src/main/java/frc/robot/Subsystems/SwerveBase.java
+//   src/main/java/frc/robot/mechanisms/SwerveDriveMechanism.java
+//
+// They depend on the YAGSL / YAMS (swervelib) vendordeps, whose artifacts are
+// downloaded online from cdn.yassrobotics.com when the vendordeps are installed
+// (WPILib: Manage Vendor Libraries → Install new libraries online). Those jars
+// are not available in this offline environment, so the files cannot compile.
+// They are also dead code in the current tree: Teleop.java is never
+// instantiated, SwerveBase.java is only used by Teleop.java, and
+// SwerveDriveMechanism.java is unused. The active drive code is the AdvantageKit
+// Drive subsystem wired up in RobotContainer.java.
+//
+// To restore them: install the YAGSL (Commands v3) and YAMS (Commands v3)
+// vendor libraries online, then remove the excludes below.
+sourceSets {
+    main {
+        java {
+            exclude 'frc/robot/Teleop.java'
+            exclude 'frc/robot/Subsystems/SwerveBase.java'
+            exclude 'frc/robot/mechanisms/SwerveDriveMechanism.java'
+        }
+    }
 }
