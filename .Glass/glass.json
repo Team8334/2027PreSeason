@@ -1,0 +1,24 @@
+{
+  "NetworkTables": {
+    "Retained Values": {"open": false},
+    "Transitory Values": {"open": false},
+    "types": {
+      "\/AdvantageKit\/RealOutputs\/AlertGroups\/AdvantageKit": "Alerts",
+      "\/AdvantageKit\/RealOutputs\/AlertGroups\/DriverStation": "Alerts",
+      "\/AdvantageKit\/RealOutputs\/AlertGroups\/PathPlanner": "Alerts",
+      "\/AdvantageKit\/RealOutputs\/Alerts": "Alerts",
+      "\/Auto Choices": "Selectable",
+      "\/DriverStation": "DriverStation"
+    }
+  },
+  "NetworkTables Info": {
+    "Connections": {"open": true},
+    "Server": {"open": true},
+    "glass@3": {"open": true},
+    "visible": true
+  },
+  "NetworkTables Settings": {
+    "mode": "Client",
+    "serverTeam": "127.0.0.1"
+  }
+}

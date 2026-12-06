@@ -54,6 +54,10 @@ public class Drive implements Mechanism {
   private final Alert gyroDisconnectedAlert =
       new Alert("Drive/GyroDisconnected", "Disconnected gyro, using kinematics as fallback.", Level.HIGH);
 
+  // Glass Field3d publisher — sends robot pose to /SmartDashboard/Field3d/Robot
+  private final NetworkTable field3dTable =
+      NetworkTableInstance.getDefault().getTable("SmartDashboard/Field3d");
+
   private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(moduleTranslations);
   private Rotation2d rawGyroRotation = Rotation2d.ZERO;
   private SwerveModulePosition[] lastModulePositions = // For delta tracking
@@ -163,6 +167,11 @@ public class Drive implements Mechanism {
 
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
+
+    // Publish robot pose to Glass Field3d for 3D visualization
+    var pose = getPose();
+    field3dTable.getEntry("Robot").setDoubleArray(
+        new double[] {pose.getX(), pose.getY(), pose.getRotation().getDegrees()});
   }
 
   /**

@@ -30,9 +30,9 @@ public class Module {
     this.io = io;
     this.index = index;
     driveDisconnectedAlert =
-        new Alert("Swerve", "Disconnected drive motor on module " + Integer.toString(index) + ".", Level.HIGH);
+        new Alert("Swerve/Module" + index + "/DriveDisconnected", "Disconnected drive motor on module " + Integer.toString(index) + ".", Level.HIGH);
     turnDisconnectedAlert =
-        new Alert("Swerve", "Disconnected turn motor on module " + Integer.toString(index) + ".", Level.HIGH);
+        new Alert("Swerve/Module" + index + "/TurnDisconnected", "Disconnected turn motor on module " + Integer.toString(index) + ".", Level.HIGH);
   }
 
   public void periodic() {

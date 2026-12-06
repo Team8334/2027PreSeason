@@ -108,8 +108,15 @@ configurations.all {
 }
 
 // Simulation configuration (e.g. environment variables).
+// halsim_ds_socket.dll (the simulated DriverStation) crashes with a native
+// stack-buffer-overrun (0xC0000409) under "Multiple user programs detected"
+// on this machine, so it is not default-enabled. It is NOT needed when using
+// a real FRC DriverStation — the real DS connects directly to the sim's NT4
+// server on port 5810. Leave the "Use Real DriverStation" box unchecked in
+// VS Code's Simulate Robot Code dialog when running with a real DS. The sim
+// GUI (Glass/halsim_gui) is left enabled for standalone simulation without a DS.
 wpi.sim.addGui().defaultEnabled = true
-wpi.sim.addDriverstation()
+wpi.sim.addDriverstation().defaultEnabled = false
 
 application.mainClass = ROBOT_MAIN_CLASS
 

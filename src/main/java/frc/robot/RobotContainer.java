@@ -7,11 +7,13 @@
 
 package frc.robot;
 
-import com.pathplanner.lib.auto.AutoBuilder;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.command3.Command;
+import org.wpilib.command3.Coroutine;
+import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.button.CommandXboxController;
+import org.wpilib.tunable.Selectable;
 
 import frc.robot.Subsystems.drive.Drive;
 import frc.robot.Subsystems.drive.GyroIO;
@@ -75,8 +77,29 @@ public class RobotContainer {
         break;
     }
 
-    // Set up auto routines
-    autoChooser = new LoggedNetworkChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
+    // Set up auto routines. PathPlanner's AutoBuilder.buildAutoChooser() is incompatible with
+    // WPILib 2027/Java 25 (immutable-collection crash in FollowPathCommand), so use a bare
+    // Selectable with a no-op default instead. Characterization commands are still added below.
+    Selectable<Command> autoSelector = new Selectable<>();
+    autoSelector.addDefault(
+        "None",
+        new Command() {
+          @Override
+          public java.util.Set<Mechanism> requirements() {
+            return java.util.Set.of();
+          }
+
+          @Override
+          public String name() {
+            return "None";
+          }
+
+          @Override
+          public void run(Coroutine coroutine) {
+            coroutine.park();
+          }
+        });
+    autoChooser = new LoggedNetworkChooser<>("Auto Choices", autoSelector);
 
     // Set up characterization routines
     autoChooser.add(
@@ -124,7 +147,7 @@ public class RobotContainer {
                     })
                 .named("Stop With X"));
 
-    // Reset gyro to 0(degrees) when B button is pressed
+    // Reset gyro to 0(degrees) when B button is pressed
     controller
         .b()
         .onTrue(
