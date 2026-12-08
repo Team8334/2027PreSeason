@@ -34,11 +34,11 @@ public class ModuleIOSim implements ModuleIO {
     // Create drive and turn sim models
     driveSim =
         new DCMotorSim(
-            Models.singleJointedArmFromPhysicalConstants(driveGearbox, 0.025, driveMotorReduction),
+            Models.singleJointedArmFromPhysicalConstants(driveGearbox, driveSimMassKg, driveMotorReduction),
             driveGearbox);
     turnSim =
         new DCMotorSim(
-            Models.singleJointedArmFromPhysicalConstants(turnGearbox, 0.004, turnMotorReduction),
+            Models.singleJointedArmFromPhysicalConstants(turnGearbox, turnSimMassKg, turnMotorReduction),
             turnGearbox);
 
     // Enable wrapping for turn PID

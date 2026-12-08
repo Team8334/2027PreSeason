@@ -116,7 +116,7 @@ configurations.all {
 // VS Code's Simulate Robot Code dialog when running with a real DS. The sim
 // GUI (Glass/halsim_gui) is left enabled for standalone simulation without a DS.
 wpi.sim.addGui().defaultEnabled = true
-wpi.sim.addDriverstation().defaultEnabled = false
+wpi.sim.addDriverstation()
 
 application.mainClass = ROBOT_MAIN_CLASS
 

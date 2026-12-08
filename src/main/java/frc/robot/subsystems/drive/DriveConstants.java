@@ -105,6 +105,17 @@ public class DriveConstants {
   public static final double robotMassKg = 74.088;
   public static final double robotMOI = 6.883;
   public static final double wheelCOF = 1.2;
+
+  // Field dimensions for simulation wall collision (meters).
+  // (0, 0) is at one corner of the field.
+  public static final double fieldLengthMeters = 16.46; // ~54 ft
+  public static final double fieldWidthMeters = 8.23;   // ~27 ft
+  public static final double robotRadiusMeters = 0.38;  // Approximate robot radius
+
+  // Simulated assembly masses (kg) for DCMotorSim. Affects acceleration/inertia
+  // so the sim feels like a real robot instead of a toy.
+  public static final double driveSimMassKg = 0.75; // Drive wheel + motor assembly
+  public static final double turnSimMassKg = 0.35;  // Turn motor + encoder assembly
   public static final RobotConfig ppConfig =
       new RobotConfig(
           robotMassKg,

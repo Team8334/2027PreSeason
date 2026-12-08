@@ -67,8 +67,11 @@ public class Drive implements Mechanism {
         new SwerveModulePosition(),
         new SwerveModulePosition()
       };
+  // Start at center of field so the robot isn't clipped inside a corner in sim.
+  private final Pose2d startingPose =
+      new Pose2d(fieldLengthMeters / 2.0, fieldWidthMeters / 2.0, Rotation2d.ZERO);
   private SwerveDrivePoseEstimator poseEstimator =
-      new SwerveDrivePoseEstimator(kinematics, rawGyroRotation, lastModulePositions, new Pose2d());
+      new SwerveDrivePoseEstimator(kinematics, rawGyroRotation, lastModulePositions, startingPose);
 
   public Drive(
       GyroIO gyroIO,
@@ -172,6 +175,11 @@ public class Drive implements Mechanism {
     var pose = getPose();
     field3dTable.getEntry("Robot").setDoubleArray(
         new double[] {pose.getX(), pose.getY(), pose.getRotation().getDegrees()});
+
+    // Keep the robot inside the field in simulation (walls are solid).
+    if (Constants.currentMode == Mode.SIM) {
+      enforceFieldBoundaries();
+    }
   }
 
   /**
@@ -300,5 +308,20 @@ public class Drive implements Mechanism {
   /** Returns the maximum angular speed in radians per sec. */
   public double getMaxAngularSpeedRadPerSec() {
     return maxSpeedMetersPerSec / driveBaseRadius;
+  }
+
+  /**
+   * Keeps the simulated robot inside the field boundaries. Clamps the odometry pose so the robot
+   * cannot drive through walls, and resets odometry to the clamped position so it doesn't keep
+   * pushing against the boundary.
+   */
+  public void enforceFieldBoundaries() {
+    var pose = getPose();
+    double x = Math.clamp(pose.getX(), robotRadiusMeters, fieldLengthMeters - robotRadiusMeters);
+    double y = Math.clamp(pose.getY(), robotRadiusMeters, fieldWidthMeters - robotRadiusMeters);
+
+    if (Math.abs(x - pose.getX()) > 0.001 || Math.abs(y - pose.getY()) > 0.001) {
+      setPose(new Pose2d(x, y, pose.getRotation()));
+    }
   }
 }
